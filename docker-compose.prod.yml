@@ -10,7 +10,7 @@
 # Stiva nu publică niciun port pe host. Proxy-ul comun ține 80/443 pentru tot serverul, face TLS
 # și ajunge la aplicație prin rețeaua externă "web", sub alias-ul ferma-arenda-app.
 #
-# În .env: SITE_DOMAIN (doar host-ul, fără https://).
+# În .env: SITE_DOMAIN (doar host-ul, fără https://), PB_ADMIN_EMAIL și PB_ADMIN_PASSWORD.
 
 x-logging: &logging
   driver: json-file
@@ -24,6 +24,9 @@ services:
     build: !reset null
     # Accesibilă doar prin proxy-ul comun.
     ports: !reset []
+    environment:
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:?Setează PB_ADMIN_EMAIL în .env}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:?Setează PB_ADMIN_PASSWORD în .env}
     logging: *logging
     security_opt:
       - no-new-privileges:true

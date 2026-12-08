@@ -63,7 +63,10 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
    git clone https://github.com/georgePopaEv/ferma_agricola_arenda.git /root/repo/ferma_agricola_arenda
    ```
    Pe server se folosesc doar `docker-compose*.yml`, `scripts/` și `.env`.
-4. **`.env`:** `cp .env.example .env`, apoi `SITE_DOMAIN=ferma.alphatech.ro` (doar host-ul, fără `https://`).
+4. **`.env`:** `cp .env.example .env`, apoi setează:
+   - `SITE_DOMAIN=ferma.alphatech.ro`: doar host-ul, fără `https://`
+   - `PB_ADMIN_EMAIL` și `PB_ADMIN_PASSWORD`: contul de administrator PocketBase (`/_/`). Parola:
+     `openssl rand -base64 24`, păstrată în managerul de parole. Fără ele, stiva de producție nu pornește.
 5. **Dacă aplicația rula deja după vechiul `DEPLOY.md`** (date în `./pb_data`, container `ferma-arenda`): mută
    datele în volum **înainte** de primul deploy, altfel aplicația pornește pe o bază goală și încarcă din nou datele
    inițiale. Vezi „Mutarea datelor din vechiul `./pb_data`” mai jos.
@@ -71,12 +74,9 @@ Migrațiile noi din `pb_migrations/` se aplică automat la pornire.
    ```
    cd /root/repo/ferma_agricola_arenda && scripts/deploy.sh <tag>
    ```
-7. **Cont de administrator** (doar dacă baza e nouă):
-   ```
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app \
-     /pb/pocketbase superuser upsert <email> "<parola>" --dir=/pb/pb_data
-   ```
-   Parola: `openssl rand -base64 24`, păstrată în managerul de parole.
+7. **Conturi.** Administratorul din `.env` se creează (sau se actualizează) singur la fiecare pornire: intră la
+   `https://ferma.alphatech.ro/_/` cu `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD`. Utilizatorii aplicației se creează de
+   acolo: colecția **users** → *New record* (bifat *verified*), câte unul pentru fiecare persoană.
 8. **Proxy.** În `/root/repo/proxy/Caddyfile` adaugă blocul de mai jos, validează, apoi repornește:
    ```
    # --- ferma-arenda ------------------------------------------------------------
@@ -144,6 +144,17 @@ scripts/deploy.sh <tag>
 ```
 Păstrează `<vechi>/pb_data` până verifici că aplicația are datele, apoi șterge-l. Blocul nginx/Caddy vechi de pe
 host (dacă exista) nu mai e necesar: îl înlocuiește blocul din proxy-ul comun.
+
+## Contul de administrator
+
+`.env` e sursa adevărului pentru contul `PB_ADMIN_EMAIL`, la fiecare pornire a containerului:
+- **Schimbarea parolei:** modifică `PB_ADMIN_PASSWORD` în `.env`, apoi
+  `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-build`. O parolă schimbată doar din
+  admin revine la cea din `.env` la următorul deploy sau restart.
+- **Alt email:** creează un cont nou; cel vechi rămâne până îl ștergi din admin (*Settings* → *Superusers*).
+- Datele mutate din vechiul `./pb_data` își păstrează administratorii de atunci; cel din `.env` se adaugă lângă ei.
+- O parolă sub 8 caractere oprește pornirea (eroarea apare în `docker compose ... logs app`); `scripts/deploy.sh`
+  repune atunci versiunea anterioară.
 
 ## Verificare
 

@@ -10,9 +10,10 @@ arendatori și plata arendei pe ani (bani / ulei / cereale / floarea-soarelui).
 
 ## Pornire cu Docker (local)
 ```bash
+cp .env.example .env          # completează PB_ADMIN_EMAIL și PB_ADMIN_PASSWORD (contul de admin)
 docker compose up -d --build
-docker compose exec app /pb/pocketbase superuser upsert admin@exemplu.ro "ParolaLunga123!" --dir=/pb/pb_data
 ```
+- Contul de administrator se creează (sau se actualizează) din `.env` la fiecare pornire.
 - Aplicația: `http://127.0.0.1:8090` · Admin: `http://127.0.0.1:8090/_/` (alt port: `LOCAL_PORT` în `.env`, vezi `.env.example`)
 - Utilizatorii aplicației se creează din admin → colecția **users** → New record (bifat *verified*).
 - Datele stau în volumul Docker `ferma-arenda_pb_data` (`docker compose down` le păstrează; `down -v` le șterge).
@@ -41,6 +42,7 @@ fișierul la fiecare schimbare din admin). La următorul deploy se aplică autom
 | `tools/` | scripturile care transformă Excelul în migrația de date |
 | `docker-compose.yml` | stiva de bază: rularea locală (build din sursă) |
 | `docker-compose.prod.yml` | overlay-ul de producție: imaginea din GHCR, fără port, în spatele proxy-ului comun |
+| `docker-entrypoint.sh` | creează/actualizează contul de admin din `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD` înainte de pornire |
 | `scripts/` | `deploy.sh` (deploy cu backup și rollback), `backup.sh`, `release.sh` (build + push de pe Mac) |
 | `.github/workflows/release.yml` | construiește și urcă imaginea la fiecare push pe `main` |
 | `pb_data/` | baza de date la rularea fără Docker (NU se pune pe git) |

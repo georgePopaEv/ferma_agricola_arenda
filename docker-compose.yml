@@ -13,6 +13,11 @@ services:
       args:
         PB_VERSION: ${PB_VERSION:-0.40.6}
     restart: unless-stopped
+    environment:
+      # Contul de administrator PocketBase (/_/), creat/actualizat la fiecare pornire. Local sunt opționale;
+      # în producție docker-compose.prod.yml le cere. Vezi .env.example.
+      PB_ADMIN_EMAIL: ${PB_ADMIN_EMAIL:-}
+      PB_ADMIN_PASSWORD: ${PB_ADMIN_PASSWORD:-}
     ports:
       - "127.0.0.1:${LOCAL_PORT:-8090}:8090"
     volumes:

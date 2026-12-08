@@ -25,6 +25,7 @@ WORKDIR /pb
 COPY --from=download /tmp/pb/pocketbase /pb/pocketbase
 COPY pb_migrations /pb/pb_migrations
 COPY pb_public /pb/pb_public
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 # Doar /pb/pb_data (volumul) e scris; codul și migrațiile rămân ale lui root.
 USER pb
@@ -36,4 +37,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 # --automigrate=false: o colecție schimbată din admin nu mai încearcă să scrie un fișier nou în
 # pb_migrations (care în container nu se poate scrie și oricum s-ar pierde). Schimbările de schemă
 # se fac printr-o migrație nouă în repo (vezi README).
+# Entrypoint-ul creează/actualizează contul de administrator din PB_ADMIN_EMAIL / PB_ADMIN_PASSWORD.
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--migrationsDir=/pb/pb_migrations", "--publicDir=/pb/pb_public", "--automigrate=false"]
